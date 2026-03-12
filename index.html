@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Phone Store</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:white;
+padding:20px;
+color:#333;
+}
+
+.products{
+display:grid;
+gap:25px;
+}
+
+.card{
+background:#fafafa;
+border-radius:18px;
+padding:20px;
+text-align:center;
+box-shadow:0 8px 20px rgba(0,0,0,0.08);
+}
+
+.card img{
+width:100%;
+max-height:260px;
+object-fit:contain;
+margin-bottom:10px;
+}
+
+.phone-title{
+font-size:18px;
+margin-bottom:10px;
+font-weight:bold;
+}
+
+.colors{
+display:flex;
+justify-content:center;
+gap:10px;
+margin:10px 0;
+}
+
+.color{
+width:20px;
+height:20px;
+border-radius:50%;
+cursor:pointer;
+border:2px solid transparent;
+}
+
+.color.active{
+border:2px solid black;
+}
+
+.options{
+display:flex;
+justify-content:center;
+gap:8px;
+margin:10px 0;
+flex-wrap:wrap;
+}
+
+.option{
+padding:6px 12px;
+background:#f2f2f2;
+border-radius:8px;
+font-size:12px;
+cursor:pointer;
+}
+
+.option.active{
+background:#ddd;
+}
+
+.slider-box{
+margin:15px 0;
+}
+
+.slider{
+width:100%;
+}
+
+.month-label{
+font-size:14px;
+margin-top:6px;
+}
+
+.btn{
+margin-top:10px;
+padding:12px;
+width:100%;
+border:none;
+border-radius:12px;
+background:black;
+color:white;
+font-weight:bold;
+cursor:pointer;
+font-size:14px;
+transition:all .2s;
+}
+
+.btn:hover{
+background:#222;
+transform:translateY(-2px);
+}
+
+.btn:active{
+transform:scale(.96);
+}
+
+.cart{
+margin-top:40px;
+background:#fafafa;
+padding:20px;
+border-radius:18px;
+box-shadow:0 8px 20px rgba(0,0,0,0.08);
+}
+
+.cart-item{
+display:flex;
+align-items:center;
+gap:10px;
+margin-bottom:10px;
+}
+
+.cart-item img{
+width:50px;
+border-radius:8px;
+}
+
+.read{
+margin-top:10px;
+width:100%;
+padding:14px;
+background:black;
+border:none;
+border-radius:12px;
+color:white;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.overlay{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:white;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+font-size:100px;
+opacity:0;
+pointer-events:none;
+transition:0.4s;
+}
+
+.overlay.show{
+opacity:1;
+pointer-events:auto;
+}
+
+.truck{
+font-size:60px;
+color:black;
+margin-top:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<section class="products" id="phones"></section>
+
+<section class="cart">
+
+<h3>Your Cart</h3>
+
+<div id="cartItems"></div>
+
+<button class="read" onclick="checkout()">
+Read More
+</button>
+
+</section>
+
+<div class="overlay" id="overlay">
+
+<i class="fa-solid fa-circle-check" style="color:black"></i>
+
+<i class="fa-solid fa-truck truck"></i>
+
+</div>
+
+<script>
+
+const phones = [
+
+"https://i.pinimg.com/736x/4b/67/a6/4b67a6c0db83fb4d57487f3bb019e463.jpg",
+"https://i.pinimg.com/736x/68/05/8d/68058d3f208f152fd9d647e785e75806.jpg",
+"https://i.pinimg.com/736x/61/02/f3/6102f3a1d896b5bf5cd5d3275400e20f.jpg",
+"https://i.pinimg.com/736x/fb/1b/f1/fb1bf106acee58bcd4b64b67c5c1c9de.jpg",
+"https://i.pinimg.com/736x/65/e1/c8/65e1c8219daaed04f7727424d33400c9.jpg"
+
+]
+
+const container = document.getElementById("phones")
+
+phones.forEach(img => {
+
+container.innerHTML += `
+
+<div class="card">
+
+<img src="${img}">
+
+<div class="phone-title">Phone</div>
+
+<div class="colors">
+<div class="color active" style="background:#333"></div>
+<div class="color" style="background:#ddd"></div>
+<div class="color" style="background:#c4002f"></div>
+</div>
+
+<div class="options">
+<div class="option active">30 GB</div>
+<div class="option">150 GB</div>
+<div class="option">1 TB</div>
+</div>
+
+<div class="slider-box">
+
+<input type="range" min="5" max="60" value="5" class="slider"
+oninput="updateMonths(this)">
+
+<div class="month-label">
+<span class="months">5</span> months
+</div>
+
+</div>
+
+<button class="btn" onclick="addToCart(this)">
+GET INSIGHTS
+</button>
+
+</div>
+
+`
+
+})
+
+function updateMonths(slider){
+
+slider.parentElement.querySelector(".months").innerText =
+slider.value
+
+}
+
+function addToCart(btn){
+
+const card=btn.closest('.card')
+const img=card.querySelector('img').src
+
+const item=document.createElement('div')
+item.className='cart-item'
+
+item.innerHTML=`<img src="${img}"> Phone`
+
+document.getElementById('cartItems').appendChild(item)
+
+}
+
+function checkout(){
+
+const overlay=document.getElementById('overlay')
+
+overlay.classList.add('show')
+
+confetti({
+particleCount:200,
+spread:120
+})
+
+setTimeout(()=>{
+overlay.classList.remove('show')
+},3000)
+
+}
+
+</script>
+
+</body>
+</html>
